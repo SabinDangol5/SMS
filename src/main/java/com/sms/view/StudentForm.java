@@ -1,20 +1,25 @@
 package com.sms.view;
 
+import com.sms.dto.Student;
+import com.sms.service.StudentService;
+
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.util.List;
 
 public class StudentForm {
     public void form() {
+        StudentService studentService = new StudentService();
         JFrame f = new JFrame("ImageIcon frame");
         String[] columns = {"Id", "Name", "Address", "Gender", "hobbies", "courses"};
         DefaultTableModel model = new DefaultTableModel(columns, 0);
-//        model.addRow(new Object[]{1,"Ram","Ktm"});
-//        model.addRow(new Object[]{2,"Sumit","Ktm"});
-//        model.addRow(new Object[]{3,"Sabin","pokhara"});
-//        model.addRow(new Object[]{4,"Rohan","pokhara"});
+        List<Student> allStudents = studentService.getAllStudents();
+        for (Student student : allStudents) {
+            model.addRow(new Object[]{student.getId(), student.getName(), student.getAddress(), student.getGender()});
+        }
         JTable table = new JTable(model);
         JScrollPane scroll = new JScrollPane(table);
 
@@ -75,7 +80,6 @@ public class StudentForm {
         f.add(maleBtn);
         f.add(femaleBtn);
 
-
         f.add(new JLabel("Hobbies"));
 
         f.add(reading);
@@ -87,22 +91,8 @@ public class StudentForm {
         f.add(courseBox);
         f.add(t);
 
-
         f.add(submitBtn);
         f.add(scroll);
-
-
-//        submitBtn.addActionListener(e ->{
-//            String nameRes = nameF.getText();
-//            JOptionPane.showMessageDialog(null,"wellcome ," +nameF);
-//            String nameRes = nameL.getText();
-//            String nameRes = nameL.getText();
-//            String nameRes = nameL.getText();
-
-//            int age = Integer.parseInt(nameL.getText());
-
-
-//        });
 
         submitBtn.addActionListener(new ActionListener() {
             @Override
@@ -140,10 +130,13 @@ public class StudentForm {
                 studObj.setGender(gender);
                 studObj.setHobbies(hobbies);
 
-                displayStudent(studObj);
-                JdbcConnection jdbcConnection = new JdbcConnection();
-                jdbcConnection.save(studObj);
-
+//                displayStudent(studObj);
+                studentService.save(studObj);
+                model.setRowCount(0);
+                List<Student> allStudents = studentService.getAllStudents();
+                for (Student student : allStudents) {
+                    model.addRow(new Object[]{student.getId(), student.getName(), student.getAddress(), student.getGender()});
+                }
             }
 
 
@@ -155,16 +148,6 @@ public class StudentForm {
                         "\nCourse: " + s.getCourses();
 
                 JOptionPane.showMessageDialog(null, message);
-
-//                String messages = "Name: " + resName +
-//                        "\nAddress: " + resAddress +
-//                        "\nPhone: " + resPhone +
-//                        "\nGender: " + gender +
-//                        "\nHobbies: " + hobbies +
-//                        "\nCourse: " + course +
-//                        "\nMessage: " + t.getText();
-//
-//                JOptionPane.showMessageDialog(null, messages);
             }
 
         });
